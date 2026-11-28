@@ -1,6 +1,6 @@
 # Pearly
 
-Pearly mines **Pearl (PRL)** and **Ycash (YEC)** on Apple silicon Macs and NVIDIA GPUs. Use the Mac app or the command-line miner for Linux and Windows.
+Pearly mines **Pearl (PRL)** and **Ycash (YEC)** on NVIDIA GPUs and Apple silicon Macs. Use the command-line miner for Linux and Windows or the Mac app.
 
 **[Download the latest release](https://github.com/pearly-miner/pearly-releases/releases/latest)** · [pearly.dev](https://pearly.dev)
 
@@ -8,12 +8,12 @@ Pearly is free to download, with a **2% developer fee** for each coin. This repo
 
 ## Choose a download
 
-| Platform | Pearly 2.0.3 download | Interface |
+| Platform | Pearly 2.0.4 download | Interface |
 |---|---|---|
-| macOS, Apple silicon | [Pearly-2.0.3.dmg](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.3/Pearly-2.0.3.dmg) | Mac app |
-| Linux, x86-64, NVIDIA | [pearly-2.0.3-linux-x86_64.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.3/pearly-2.0.3-linux-x86_64.tar.gz) | Command line |
-| Windows, x86-64, NVIDIA | [pearly-2.0.3-windows-x86_64.zip](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.3/pearly-2.0.3-windows-x86_64.zip) | Command line |
-| HiveOS, NVIDIA | [pearly-2.0.3.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.3/pearly-2.0.3.tar.gz) | Custom miner |
+| macOS, Apple silicon | [Pearly-2.0.4.dmg](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.4/Pearly-2.0.4.dmg) | Mac app |
+| Linux, x86-64, NVIDIA | [pearly-2.0.4-linux-x86_64.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.4/pearly-2.0.4-linux-x86_64.tar.gz) | Command line |
+| Windows, x86-64, NVIDIA | [pearly-2.0.4-windows-x86_64.zip](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.4/pearly-2.0.4-windows-x86_64.zip) | Command line |
+| HiveOS, NVIDIA | [pearly-2.0.4.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.4/pearly-2.0.4.tar.gz) | Custom miner |
 
 
 
@@ -24,7 +24,7 @@ Install an NVIDIA driver before running Pearly. The CUDA development toolkit is 
 
 - **Linux:** x86-64 with glibc 2.34 or later; tested on Ubuntu 22.04.
 - **Windows:** x86-64; tested on Windows 11 Enterprise LTSC 2024. The C++ runtime is included. The executable is not Authenticode-signed; verify the download using its checksum.
-- **Desktop NVIDIA GPUs.** Pearl and Ycash were tested on the RTX 3060, 3060 Ti, 3070, 3080 10 GB, 3080 Ti, 3090, 4090, 5060 Ti, 5070, 5070 Ti, 5080 and 5090 on Linux and Windows. The RTX 3050 6 GB and 8 GB, RTX 3070 Ti, RTX 3080 12 GB and RTX 3090 Ti have provisional coverage. They passed stock Pearl mining on Linux with automatic and manual kernel selection. Each native package’s manifest lists the exact tested cards and driver versions.
+- **Desktop NVIDIA GPUs.** In 2.0.4, Pearl and Ycash were tested on the RTX 3060, 3060 Ti, 3070, 3080 10 GB, 3080 Ti, 3090, 4090, 5060 Ti, 5070, 5070 Ti, 5080 and 5090 on Linux and Windows. The RTX 3050 6 GB and 8 GB, RTX 3070 Ti, RTX 3080 12 GB and RTX 3090 Ti have provisional coverage. They passed stock Pearl mining on Linux with automatic and manual kernel selection. Each native package’s manifest lists the exact tested cards and driver versions.
 
 The command-line examples below use one GPU and one pool. Use `devices` to list GPUs and `--help` for available options.
 
@@ -33,8 +33,8 @@ The command-line examples below use one GPU and one pool. Use `devices` to list 
 Extract the archive and enter its directory:
 
 ```sh
-tar -xzf pearly-2.0.3-linux-x86_64.tar.gz
-cd pearly-2.0.3-linux-x86_64
+tar -xzf pearly-2.0.4-linux-x86_64.tar.gz
+cd pearly-2.0.4-linux-x86_64
 ./pearly --version
 ./pearly devices
 ./pearly selftest --zk
@@ -43,7 +43,7 @@ cd pearly-2.0.3-linux-x86_64
 Mine Pearl, using Kryptex as an example:
 
 ```sh
-./pearly pool --url stratum+ssl://prl.kryptex.network:8048 --wallet YOUR_PEARL_ADDRESS.WORKER
+./pearly --url stratum+ssl://prl.kryptex.network:8048 --wallet YOUR_PEARL_ADDRESS.WORKER
 ```
 
 Mine Ycash, using zpool as an example:
@@ -67,7 +67,7 @@ Extract the ZIP, open PowerShell in the extracted directory containing `pearly.e
 Pearl:
 
 ```powershell
-.\pearly.exe pool --url stratum+ssl://prl.kryptex.network:8048 --wallet YOUR_PEARL_ADDRESS.WORKER
+.\pearly.exe --url stratum+ssl://prl.kryptex.network:8048 --wallet YOUR_PEARL_ADDRESS.WORKER
 ```
 
 Ycash:
@@ -95,6 +95,16 @@ On Windows, desktop processes can cause automatic mode to leave memory clocks wi
 
 A clean exit clears the core offset before releasing memory/core clock locks set by Pearly and restores the previous power cap. If the offset cannot be cleared, Pearly retains the core lock and prints recovery instructions; do not release that lock while the offset remains applied. Releasing a clock lock returns control to the driver; it does not reconstruct a lock previously set by another tool. If another tool manages memory clocks, omit the memory option or use `--mem-clock 0`. Omit `--core-offset` and `--gpu-coffset` when preserving an external core offset; an explicit zero requests a change.
 
+### Multiple GPUs with native Pearl commands
+
+Use `rig --devices all` to select every visible NVIDIA GPU:
+
+```sh
+./pearly rig --devices all --url stratum+ssl://prl.kryptex.network:8048 --wallet YOUR_PEARL_ADDRESS --worker rig --dashboard on
+```
+
+For a subset, use `--devices 0,2`. Run `./pearly devices` to list the available IDs.
+
 ### SRBMiner-style Pearl launches
 
 Common SRBMiner PearlHash arguments are accepted:
@@ -105,11 +115,7 @@ Common SRBMiner PearlHash arguments are accepted:
 
 On Windows, replace `./pearly` with `.\pearly.exe`. Use `--gpu-id 0,1` to select multiple GPUs, or omit it to select all visible NVIDIA GPUs. A scalar setting applies to all selected GPUs; comma-separated settings require an explicit device list and follow that list's order. For example, `--gpu-id 2,0 --gpu-coffset 100,0` requests +100 MHz on GPU 2 and zero on GPU 0. This is a syntax example, not an overclock recommendation.
 
-Pearly uses one worker and pool connection per GPU, with a shared wallet and pool. SRB-style memory controls are also omitted by default; use `--gpu-mclock -9999` to explicitly leave them untouched. Native syntax is also available:
-
-```sh
-./pearly rig --devices all --url stratum+ssl://prl.kryptex.network:8048 --wallet YOUR_PEARL_ADDRESS --worker rig --dashboard on
-```
+Pearly uses one worker and pool connection per GPU, with a shared wallet and pool. SRB-style memory controls are also omitted by default; use `--gpu-mclock -9999` to explicitly leave them untouched.
 
 `--dashboard auto` prints periodic tables among the logs. `--dashboard on` pins the dashboard above scrolling logs in a terminal; `--dashboard off` uses plain logs. Redirected output remains plain text.
 
@@ -125,7 +131,7 @@ Rig and SRB-compatible launches accept `--kernel` as a Pearly extension: one nam
 
 `--fan 70` requests 70% on every controllable board fan of the selected GPU. Omission leaves the existing fan policy untouched. The request is checked against the driver, and a separate recovery process restores the previous automatic or manual policy on exit. Support depends on the card and driver; a refused request is an error. In SRB-style launches, use `--gpu-fan` or `--gpu-fan0`; `-1` leaves a selected card unchanged. Per-GPU lists follow the explicit `--gpu-id` order. Individual fan-channel and temperature-target options are not implemented.
 
-`--lock-cclock-mode pinned` is the default when a core lock is requested. `--lock-cclock-mode ceiling` requests only an upper clock bound and can reduce power on supported cards. Both remain best-effort driver requests; read the measured clock and status. Never release a retained lock before clearing a retained offset or completing voltage recovery.
+`--lock-cclock-mode pinned` is the default when a core lock is requested. `--lock-cclock-mode ceiling` requests only an upper clock bound and can reduce power on supported cards. If the driver refuses an explicit core lock, memory clock or core offset, Pearly stops and identifies the flag. An automatic setting can be skipped. A successfully applied core lock can settle below the requested speed under load. Never release a retained lock before clearing a retained offset or completing voltage recovery.
 
 ## NVIDIA efficiency controls
 
@@ -133,10 +139,10 @@ New voltage and efficiency controls are opt-in and require appropriate driver pe
 
 - `--efficiency-tuner` measures and confirms a setting on the current card. With `--core-offset 0`, it searches the voltage curve; a nonzero manual core offset selects the supported offset path. It can take up to 15 minutes, may keep the original settings when no candidate qualifies, and does not guarantee a gain on every card. Automatic curve tuning was checked on the 3090, 4090, 5070 Ti and 5090.
 - `--vcore-target MILLIVOLTS` requests a manual curve target and requires an explicit zero core offset. Select a target appropriate to the card's measured voltage and fixed clock; an unsafe or ineffective request is refused.
-- `--gpu-vddc-offset MILLIVOLTS` accepts the SRB flag spelling. Physical support is card- and driver-dependent. Ampere uses guarded curve control by default when the core offset is zero. Other supported paths depend on the card and requested settings. A request can be refused during loaded verification and restored; the accepted command-line range is not a promise that every value works.
+- `--gpu-vddc-offset MILLIVOLTS` accepts the SRB flag spelling. Physical support is card- and driver-dependent. Ampere uses guarded curve control by default when the core offset is zero. Other supported paths depend on the card and requested settings. A request can be refused during loaded verification and restored; the accepted command-line range is not a promise that every value works. If the loaded core clock settles more than 30 MHz below the requested speed, Pearly reports both speeds and continues mining once it verifies the voltage and proofs.
 - `--power-save 1` requests a separate auxiliary-rail efficiency search on supported 50-series cards. It retains a setting only after measured verification; savings vary and a run may restore the original setting.
 
-Do not combine automatic tuning with a manual voltage request. Use a fixed clock already suitable for your card. These controls are available in Pearl pool, benchmark, solo and rig modes; they do not tune Ycash. A fault or unresolved restoration stops further changes and retains recovery information. On Linux and Windows, a saved voltage recovery requirement also blocks a restart that omits voltage flags. `pearly efficiency-info` reports available interfaces, and `pearly efficiency-recover GPU-...` handles a retained transaction by GPU UUID. Follow the miner's diagnostic instructions rather than resetting clocks out of order.
+With `--efficiency-tuner`, zero for `--gpu-vddc-offset` or `--vcore-target` leaves that manual setting disabled. A nonzero manual value conflicts with automatic tuning. Use a fixed clock already suitable for your card. These controls are available in Pearl pool, benchmark, solo and rig modes; they do not tune Ycash. A fault or unresolved restoration stops further changes and retains recovery information. On Linux and Windows, a saved voltage recovery requirement also blocks a restart that omits voltage flags. `pearly efficiency-info` reports available interfaces, and `pearly efficiency-recover GPU-...` handles a retained transaction by GPU UUID. Follow the miner's diagnostic instructions rather than resetting clocks out of order.
 
 ## HiveOS
 
@@ -145,7 +151,7 @@ Use the separate custom-miner download in the table above. It requires an NVIDIA
 In your flight sheet, choose **Configure in miner → Custom → Setup Miner Config**. Set the miner name to `pearly` and the installation URL to:
 
 ```text
-https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.3/pearly-2.0.3.tar.gz
+https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.4/pearly-2.0.4.tar.gz
 ```
 
 Use `pearlhash` for Pearl or `equihash192` for Ycash, your wallet and worker template, and your pool's URL and password. The package README has the complete flight-sheet fields and supported extra arguments. All visible NVIDIA GPUs are selected by default. Configure each clock or voltage setting in one place to avoid competing HiveOS and Pearly controls.
@@ -191,19 +197,19 @@ Download `SHA256SUMS` from the **same release** as your package. Compute the arc
 macOS:
 
 ```sh
-shasum -a 256 Pearly-2.0.3.dmg
+shasum -a 256 Pearly-2.0.4.dmg
 ```
 
 Linux:
 
 ```sh
-sha256sum pearly-2.0.3-linux-x86_64.tar.gz
+sha256sum pearly-2.0.4-linux-x86_64.tar.gz
 ```
 
 Windows PowerShell:
 
 ```powershell
-Get-FileHash .\pearly-2.0.3-windows-x86_64.zip -Algorithm SHA256
+Get-FileHash .\pearly-2.0.4-windows-x86_64.zip -Algorithm SHA256
 ```
 
 ## Help and reports
