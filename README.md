@@ -8,12 +8,12 @@ Pearly is free to download, with a **2% developer fee** for each coin. This repo
 
 ## Choose a download
 
-| Platform | Pearly 2.0.4 download | Interface |
+| Platform | Pearly 2.0.5 download | Interface |
 |---|---|---|
-| macOS, Apple silicon | [Pearly-2.0.4.dmg](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.4/Pearly-2.0.4.dmg) | Mac app |
-| Linux, x86-64, NVIDIA | [pearly-2.0.4-linux-x86_64.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.4/pearly-2.0.4-linux-x86_64.tar.gz) | Command line |
-| Windows, x86-64, NVIDIA | [pearly-2.0.4-windows-x86_64.zip](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.4/pearly-2.0.4-windows-x86_64.zip) | Command line |
-| HiveOS, NVIDIA | [pearly-2.0.4.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.4/pearly-2.0.4.tar.gz) | Custom miner |
+| macOS, Apple silicon | [Pearly-2.0.5.dmg](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.5/Pearly-2.0.5.dmg) | Mac app |
+| Linux, x86-64, NVIDIA | [pearly-2.0.5-linux-x86_64.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.5/pearly-2.0.5-linux-x86_64.tar.gz) | Command line |
+| Windows, x86-64, NVIDIA | [pearly-2.0.5-windows-x86_64.zip](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.5/pearly-2.0.5-windows-x86_64.zip) | Command line |
+| HiveOS, NVIDIA | [pearly-2.0.5.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.5/pearly-2.0.5.tar.gz) | Custom miner |
 
 
 
@@ -22,9 +22,9 @@ Pearly is free to download, with a **2% developer fee** for each coin. This repo
 
 Install an NVIDIA driver before running Pearly. The CUDA development toolkit is not required.
 
-- **Linux:** x86-64 with glibc 2.34 or later; tested on Ubuntu 22.04.
+- **Linux.** The x86-64 build runs with glibc 2.31 or later, including Ubuntu 20.04.
 - **Windows:** x86-64; tested on Windows 11 Enterprise LTSC 2024. The C++ runtime is included. The executable is not Authenticode-signed; verify the download using its checksum.
-- **Desktop NVIDIA GPUs.** In 2.0.4, Pearl and Ycash were tested on the RTX 3060, 3060 Ti, 3070, 3080 10 GB, 3080 Ti, 3090, 4090, 5060 Ti, 5070, 5070 Ti, 5080 and 5090 on Linux and Windows. The RTX 3050 6 GB and 8 GB, RTX 3070 Ti, RTX 3080 12 GB and RTX 3090 Ti have provisional coverage. They passed stock Pearl mining on Linux with automatic and manual kernel selection. Each native package’s manifest lists the exact tested cards and driver versions.
+- **NVIDIA hardware coverage.** Each native package’s `MANIFEST.json` lists the GPUs and driver versions that passed both Pearl and Ycash on that operating system. The `hardware_exceptions` section identifies GPUs tested only with Pearl at stock settings and GPUs awaiting a physical test of that release executable.
 
 The command-line examples below use one GPU and one pool. Use `devices` to list GPUs and `--help` for available options.
 
@@ -33,8 +33,8 @@ The command-line examples below use one GPU and one pool. Use `devices` to list 
 Extract the archive and enter its directory:
 
 ```sh
-tar -xzf pearly-2.0.4-linux-x86_64.tar.gz
-cd pearly-2.0.4-linux-x86_64
+tar -xzf pearly-2.0.5-linux-x86_64.tar.gz
+cd pearly-2.0.5-linux-x86_64
 ./pearly --version
 ./pearly devices
 ./pearly selftest --zk
@@ -103,7 +103,7 @@ Use `rig --devices all` to select every visible NVIDIA GPU:
 ./pearly rig --devices all --url stratum+ssl://prl.kryptex.network:8048 --wallet YOUR_PEARL_ADDRESS --worker rig --dashboard on
 ```
 
-For a subset, use `--devices 0,2`. Run `./pearly devices` to list the available IDs.
+For a subset, use `--devices 0,2`. Run `./pearly devices` to list the available IDs. On Linux, all mining workers inherit the rig supervisor’s process group. Send `SIGSTOP` or `SIGCONT` to the group to pause or resume every card. Send `SIGTERM` to the supervisor or the group for a graceful shutdown. If paused, follow `SIGTERM` with `SIGCONT` to the group so cleanup can run.
 
 ### SRBMiner-style Pearl launches
 
@@ -117,13 +117,13 @@ On Windows, replace `./pearly` with `.\pearly.exe`. Use `--gpu-id 0,1` to select
 
 Pearly uses one worker and pool connection per GPU, with a shared wallet and pool. SRB-style memory controls are also omitted by default; use `--gpu-mclock -9999` to explicitly leave them untouched.
 
-`--dashboard auto` prints periodic tables among the logs. `--dashboard on` pins the dashboard above scrolling logs in a terminal; `--dashboard off` uses plain logs. Redirected output remains plain text.
+`--dashboard auto` prints periodic tables among the logs. `--dashboard on` pins the dashboard above scrolling logs in a terminal; `--dashboard off` uses plain logs. Redirected output remains plain text. Pearl’s periodic hashrate reports start at 10, 20 and 30 seconds, then repeat every 30 seconds. Each reading divides completed work by elapsed wall time during the trailing 30 seconds, using the available history at startup. NVIDIA pool workers show user shares as pending while queued, proving or awaiting a pool reply, and print a final tally on graceful shutdown.
 
 Unsupported options produce an error, including the management API, failover lists and SRB tuner/cache options. `--disable-cpu` disables CPU hashing, not Pearl's required CPU proof generation. The standalone Ycash command uses one GPU; the HiveOS adapter can manage multiple Ycash workers.
 
 ## Kernel selection
 
-Pearly selects a kernel for the detected GPU. The desktop RTX 5080 uses `5070Ti_0`, and the supported desktop RTX 30-series cards use `3090_0`. The tuned names are `3090_0`, `4090_0`, `5060Ti_0`, `5070Ti_0` and `5090_0`. General alternatives are `general_0` through `general_3`. Run `./pearly --device 0 kernels` to see the names available for your card. Use `--kernel NAME` to select one manually. If you set a name in 2.0.2, update your command or flight sheet. The startup log and dashboard show the kernel actually loaded.
+Pearl has tuned defaults for 51 audited GeForce RTX 30-, 40- and 50-series desktop and laptop driver names. Seventeen have model-specific defaults, including `4070M_0` for the RTX 4070 Laptop and `3070TiM_0` for the RTX 3070 Ti Laptop. The other 34 use an architecture-matched kernel. Physical testing of the RTX 3070 Ti Laptop is pending. The desktop RTX 5080 uses `5070Ti_0`, and the supported desktop RTX 30-series cards use `3090_0`. General alternatives are `general_0` through `general_3`. Run `./pearly --device 0 kernels` to see the names available for your card. Use `--kernel NAME` to select one manually. If you set a name in 2.0.2, update your command or flight sheet. The startup log and dashboard show the kernel actually loaded.
 
 Rig and SRB-compatible launches accept `--kernel` as a Pearly extension: one name for all selected cards, or a comma-separated list in device-list order. Use `auto` on cards that should keep automatic selection. The old dimension-based selector is available only in development builds.
 
@@ -138,20 +138,25 @@ Rig and SRB-compatible launches accept `--kernel` as a Pearly extension: one nam
 New voltage and efficiency controls are opt-in and require appropriate driver permissions, a fixed core clock and loaded verification on the selected GPU. These controls are available on Linux and Windows CUDA builds, and are not available on Mac. Consult the package manifest for tested cards and drivers; a successful driver call alone does not establish physical support. The SRB-style help still has an outdated Linux-only note for voltage offsets; this package supports them on qualified Windows configurations too.
 
 - `--efficiency-tuner` measures and confirms a setting on the current card. With `--core-offset 0`, it searches the voltage curve; a nonzero manual core offset selects the supported offset path. It can take up to 15 minutes, may keep the original settings when no candidate qualifies, and does not guarantee a gain on every card. Automatic curve tuning was checked on the 3090, 4090, 5070 Ti and 5090.
-- `--vcore-target MILLIVOLTS` requests a manual curve target and requires an explicit zero core offset. Select a target appropriate to the card's measured voltage and fixed clock; an unsafe or ineffective request is refused.
+- `--vcore-target MILLIVOLTS` requests a measured core voltage at a fixed clock. Pearly verifies the setting under mining load. Reaching 750 mV at a practical mining clock depends on the GPU and the exact driver. In rig mode, a dash skips one card in a `--vcore-target` or `--gpu-vddc-offset` list.
 - `--gpu-vddc-offset MILLIVOLTS` accepts the SRB flag spelling. Physical support is card- and driver-dependent. Ampere uses guarded curve control by default when the core offset is zero. Other supported paths depend on the card and requested settings. A request can be refused during loaded verification and restored; the accepted command-line range is not a promise that every value works. If the loaded core clock settles more than 30 MHz below the requested speed, Pearly reports both speeds and continues mining once it verifies the voltage and proofs.
+- `--fabric-clock-ratio` requests the fabric clock as a fraction of the graphics clock on supported desktop RTX 5070 Ti and RTX 5090 cards. Use a fixed `--lock-cclock` from 1,000 to 3,600 MHz in `pinned` mode.
+- With standalone fabric controls on two desktop RTX 5090 cards running Windows driver 621.40, a 0.600 ratio at 2,317 MHz graphics produced 1,380 MHz fabric on one card and 1,380–1,387 MHz on the other. The nearest available step was 1,387 MHz. Both cards applied the 700 mV fabric floor, mined valid shares and restored their settings. At 2,392 MHz graphics, one card reached 1,425 MHz fabric, one step below the nearest measured clock of 1,432 MHz.
+- The combined profile of a 2,400 MHz pinned graphics clock, 750 mV core target, 0.600 fabric ratio and 700 mV fabric floor is **unsupported on desktop RTX 5090 with Windows driver 621.40**. One card reached 750 mV, then stopped with CUDA error 700 during combined qualification. The voltage guardian restored the voltage and fabric settings. The 2,400 MHz graphics lock and 810 MHz memory lock remained active.
+- If Pearly reports that it retained dependent clock locks, stop the miner and run `pearly efficiency-recover GPU-UUID` under the same account. Replace `GPU-UUID` with the affected card’s UUID. Confirm voltage recovery on that card with `pearly --device N efficiency-info`, using its device number from `pearly devices`. If Pearly owned both locks and the card normally uses default clocks, release the graphics lock with `nvidia-smi -i GPU-UUID -rgc`, then release the memory lock with `nvidia-smi -i GPU-UUID -rmc`. If a rig manager controls the clocks, reapply its intended profile after voltage recovery.
+- `--fabric-min-mv` sets the minimum voltage of the separate fabric rail. The measured voltage can be higher under load. This option also requires a fixed core clock from 1,000 to 3,600 MHz. Use `pearly efficiency-info` to inspect driver support. Use manual fabric controls separately from `--power-save 1` and `--efficiency-tuner`.
 - `--power-save 1` requests a separate auxiliary-rail efficiency search on supported 50-series cards. It retains a setting only after measured verification; savings vary and a run may restore the original setting.
 
 With `--efficiency-tuner`, zero for `--gpu-vddc-offset` or `--vcore-target` leaves that manual setting disabled. A nonzero manual value conflicts with automatic tuning. Use a fixed clock already suitable for your card. These controls are available in Pearl pool, benchmark, solo and rig modes; they do not tune Ycash. A fault or unresolved restoration stops further changes and retains recovery information. On Linux and Windows, a saved voltage recovery requirement also blocks a restart that omits voltage flags. `pearly efficiency-info` reports available interfaces, and `pearly efficiency-recover GPU-...` handles a retained transaction by GPU UUID. Follow the miner's diagnostic instructions rather than resetting clocks out of order.
 
 ## HiveOS
 
-Use the separate custom-miner download in the table above. It requires an NVIDIA rig, HiveOS based on Ubuntu 22.04 or newer (glibc 2.34 or newer), Python 3 and jq. The same package supports Pearl and Ycash, per-GPU statistics and miner restart.
+Use the separate custom-miner download in the table above. It requires an NVIDIA rig, a HiveOS image with glibc 2.31 or newer, including Ubuntu 20.04-based images, Python 3 and jq. The same package supports Pearl and Ycash, per-GPU statistics and miner restart.
 
 In your flight sheet, choose **Configure in miner → Custom → Setup Miner Config**. Set the miner name to `pearly` and the installation URL to:
 
 ```text
-https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.4/pearly-2.0.4.tar.gz
+https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.5/pearly-2.0.5.tar.gz
 ```
 
 Use `pearlhash` for Pearl or `equihash192` for Ycash, your wallet and worker template, and your pool's URL and password. The package README has the complete flight-sheet fields and supported extra arguments. All visible NVIDIA GPUs are selected by default. Configure each clock or voltage setting in one place to avoid competing HiveOS and Pearly controls.
@@ -166,7 +171,7 @@ Pearl negotiates proof compression with the pool. Pools that do not support comp
 
 ## Mac
 
-Requires **macOS 26 or later** on an **Apple silicon Mac**. Pearly was designed for the M5 generation and tested on an M5 Max. M1–M4 Macs have not been tested: Ycash may work, but those chips lack the M5's GPU matrix hardware used for Pearl. Intel Macs are not supported.
+The Mac app targets **macOS 26.0 or later** on an **Apple silicon Mac**. The signed 2.0.5 build passed Pearl and Ycash mining tests on an M5 Max running macOS 27.2.1. Runtime operation on macOS 26 remains unverified. M1–M4 Macs have not been tested: Ycash may work, but those chips lack the M5's GPU matrix hardware used for Pearl. Intel Macs are not supported.
 
 1. Open the DMG and drag **Pearly** onto **Applications**.
 2. Open Pearly, choose a coin, and enter your payout address and pool.
@@ -197,19 +202,19 @@ Download `SHA256SUMS` from the **same release** as your package. Compute the arc
 macOS:
 
 ```sh
-shasum -a 256 Pearly-2.0.4.dmg
+shasum -a 256 Pearly-2.0.5.dmg
 ```
 
 Linux:
 
 ```sh
-sha256sum pearly-2.0.4-linux-x86_64.tar.gz
+sha256sum pearly-2.0.5-linux-x86_64.tar.gz
 ```
 
 Windows PowerShell:
 
 ```powershell
-Get-FileHash .\pearly-2.0.4-windows-x86_64.zip -Algorithm SHA256
+Get-FileHash .\pearly-2.0.5-windows-x86_64.zip -Algorithm SHA256
 ```
 
 ## Help and reports
