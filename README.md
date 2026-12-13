@@ -8,15 +8,12 @@ Pearly is free to download, with a **2% developer fee** for each coin. This repo
 
 ## Choose a download
 
-| Platform | Pearly 2.0.6 download | Interface |
+| Platform | Pearly 2.0.7 download | Interface |
 |---|---|---|
-| macOS, Apple silicon | [Pearly-2.0.6.dmg](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.6/Pearly-2.0.6.dmg) | Mac app |
-| Linux, x86-64, NVIDIA | [pearly-2.0.6-linux-x86_64.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.6/pearly-2.0.6-linux-x86_64.tar.gz) | Command line |
-| Windows, x86-64, NVIDIA | [pearly-2.0.6-windows-x86_64.zip](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.6/pearly-2.0.6-windows-x86_64.zip) | Command line |
-| HiveOS, NVIDIA | [pearly-2.0.6.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.6/pearly-2.0.6.tar.gz) | Custom miner |
-
-
-
+| macOS, Apple silicon | [Pearly-2.0.7.dmg](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.7/Pearly-2.0.7.dmg) | Mac app |
+| Linux, x86-64, NVIDIA | [pearly-2.0.7-linux-x86_64.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.7/pearly-2.0.7-linux-x86_64.tar.gz) | Command line |
+| Windows, x86-64, NVIDIA | [pearly-2.0.7-windows-x86_64.zip](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.7/pearly-2.0.7-windows-x86_64.zip) | Command line |
+| HiveOS, NVIDIA | [pearly-2.0.7.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.7/pearly-2.0.7.tar.gz) | Custom miner |
 
 ## Linux and Windows
 
@@ -24,7 +21,7 @@ Install an NVIDIA driver before running Pearly. The CUDA development toolkit is 
 
 - **Linux.** The x86-64 build runs with glibc 2.31 or later, including Ubuntu 20.04.
 - **Windows:** x86-64; tested on Windows 11 Enterprise LTSC 2024. The C++ runtime is included. The executable is not Authenticode-signed; verify the download using its checksum.
-- **NVIDIA hardware coverage.** In each native package’s `MANIFEST.json`, `previous_hardware_qualification` identifies the preceding 2.0.6 executable used for hardware tests. It lists GPUs and drivers that passed both coins, configurations tested only at stock, and configurations awaiting a physical test.
+- **NVIDIA hardware coverage.** See the [hardware test coverage](#hardware-test-coverage) below. Each Linux and Windows package includes a `MANIFEST.json` listing tested models and drivers.
 
 The command-line examples below use one GPU and one pool. Use `devices` to list GPUs and `--help` for available options.
 
@@ -33,8 +30,8 @@ The command-line examples below use one GPU and one pool. Use `devices` to list 
 Extract the archive and enter its directory:
 
 ```sh
-tar -xzf pearly-2.0.6-linux-x86_64.tar.gz
-cd pearly-2.0.6-linux-x86_64
+tar -xzf pearly-2.0.7-linux-x86_64.tar.gz
+cd pearly-2.0.7-linux-x86_64
 ./pearly --version
 ./pearly devices
 ./pearly selftest --zk
@@ -129,11 +126,20 @@ If you set a board power limit, record its original value first with `nvidia-smi
 
 Run `pearly --device 0 kernels` to see the default and the bundled choices for GPU 0. Omit `--kernel` or use `--kernel auto` to follow the default. To try a specific implementation, pass its name, for example `--kernel 5070Ti_1` on an RTX 5060 Ti. Pearly checks architecture compatibility and reports which kernel and GPU it used.
 
-The name follows the kernel across GPUs. Numbers increase as new kernels for the same primary target ship. In 2.0.6, a command pinned to `5070Ti_0` selects the older kernel even on a 5070 Ti. To follow the current desktop 5070 Ti or 5090 default, use `auto`.
+The name follows the kernel across GPUs. Numbers increase as new kernels for the same primary target ship. A command pinned to `5070Ti_0` selects the older kernel even on a 5070 Ti. To follow the current desktop 5070 Ti or 5090 default, use `auto`.
 
-On a desktop RTX 5060, `5070Ti_1` passed both CPU-reference proof checks. Requesting `3090_0` on that card reports its CUDA capability (12.0) and the kernel’s required capability (8.6).
+| Kernel | Automatic selection |
+| --- | --- |
+| `3090_0` | Ampere GeForce RTX 30-series desktops and laptops |
+| `4090_0` | Ada GeForce RTX 40-series desktops and laptops, and RTX 3050 A Laptop GPU |
+| `5060Ti_0` | Desktop and laptop RTX 5050 and 5060 models, including desktop RTX 5060 Ti |
+| `5070Ti_0` | Desktop RTX 5070 and 5080, and laptop RTX 5070 through 5090 |
+| `5070Ti_1` | Desktop RTX 5070 Ti |
+| `5090_0` | Available by explicit selection |
+| `5090_1` | Desktop RTX 5090, 5090 D and 5090 D v2 |
+| `general_0` through `general_3` | General-purpose CUDA implementations. Auto times compatible choices when a tuned default is unavailable. |
 
-The desktop 5070 and 5080 use `5070Ti_0` by default. The desktop 5070 Ti uses `5070Ti_1` and the desktop 5090 uses `5090_1`. The Mac app offers its three Metal kernels in Settings.
+Rig and SRB-style commands accept one kernel name for all selected cards, or a comma-separated list in device order. Use `auto` for cards that should follow their default.
 
 ## Fan control and core lock mode
 
@@ -145,23 +151,50 @@ The desktop 5070 and 5080 use `5070Ti_0` by default. The desktop 5070 Ti uses `5
 
 On Linux and Windows, Pearly queries the NVIDIA driver for the controls that you request. You can try a setting on a previously untested GeForce RTX 50-series model. The driver must expose the control, and the setting must pass the loaded checks. `pearly efficiency-info` shows what the driver reports for your GPU.
 
-- `--efficiency-tuner` measures and confirms a setting on the current card. With `--core-offset 0`, it searches the voltage curve; a nonzero manual core offset selects the supported offset path. It can take up to 15 minutes, may keep the original settings when no candidate qualifies, and does not guarantee a gain on every card. Automatic curve tuning was checked on the 3090, 4090, 5070 Ti and 5090.
-- `--vcore-target MILLIVOLTS` requests a measured core voltage at a fixed clock. Pearly verifies the setting under mining load. Reaching 750 mV at a practical mining clock depends on the GPU and the exact driver. In rig mode, a dash skips one card in a `--vcore-target` or `--gpu-vddc-offset` list.
-- `--gpu-vddc-offset MILLIVOLTS` accepts the SRB flag spelling. Physical support is card- and driver-dependent. Ampere uses guarded curve control by default when the core offset is zero. Other supported paths depend on the card and requested settings. A request can be refused during loaded verification and restored; the accepted command-line range is not a promise that every value works. Use the measured clock and rate to assess the effect of the setting.
-- `--fabric-clock-ratio` requests the fabric clock as a fraction of the graphics clock on RTX 50-series cards whose drivers expose an adjustable ratio. Use a fixed `--lock-cclock` from 1,000 to 3,600 MHz in `pinned` mode.
-- In 2.0.5 tests with standalone fabric controls on two desktop RTX 5090 cards running Windows driver 621.40, a 0.600 ratio at 2,317 MHz graphics produced 1,380 MHz fabric on one card and 1,380–1,387 MHz on the other. The nearest available step was 1,387 MHz. Both cards applied the 700 mV fabric floor, mined valid shares and restored their settings. At 2,392 MHz graphics, one card reached 1,425 MHz fabric, one step below the nearest measured clock of 1,432 MHz.
-- The combined profile of a 2,400 MHz pinned graphics clock, 750 mV core target, 0.600 fabric ratio and 700 mV fabric floor is **unsupported on desktop RTX 5090 with Windows driver 621.40**. One card reached 750 mV, then stopped with CUDA error 700 during combined qualification. The voltage guardian restored the voltage and fabric settings. The 2,400 MHz graphics lock and 810 MHz memory lock remained active.
+- `--efficiency-tuner` measures and confirms a setting on the current card. With `--core-offset 0`, it searches the voltage curve; a nonzero manual core offset selects the supported offset path. It can take up to 15 minutes, may keep the original settings when no candidate qualifies, and does not guarantee a gain on every card.
+- In a native rig, `--devices 0,1 --lock-cclock 1500 --core-offset 0 --vcore-target 750,800` requests 750 mV on GPU 0 and 800 mV on GPU 1. Use `750,-` to leave GPU 1’s voltage target alone. The dash also skips a `--gpu-vddc-offset` entry. Other settings still apply to that GPU. Each card verifies its own target under load.
+- `--vcore-target MILLIVOLTS` requests a measured core voltage and verifies it under load. Without `--override-voltage-cap`, supported RTX 50-series drivers enforce a 750 mV floor cap. On older R580 drivers a 750 mV request can settle at a much lower clock. In `--lock-cclock-mode ceiling`, check the measured clock and hashrate. On Windows R595 and R596, Pearly declines the affected core adjustment.
+- `--override-voltage-cap` opts into larger manual core-voltage cuts and, on supported GeForce RTX 50-series drivers (Linux 595 and newer, or Windows 617.42 and newer, where the driver exposes native core-floor control), allows `--vcore-target` below 750 mV (down to the 500 mV command-line bound in 5 mV steps). Actual minimum core voltage and stable clock limits depend on each individual card: board voltage regulators typically stop lowering core voltage around ~650 mV even when a lower target is requested, in which case Pearly restores the original state and suggests the measured voltage. In `--lock-cclock-mode pinned` (the default), if a below-750 mV target settles more than 30 MHz below `--lock-cclock`, Pearly restores the original settings and prints both `--lock-cclock` and `--lock-cclock-mode ceiling` options for the measured settled speed. Step down gradually in 5–10 mV or 15–30 MHz increments and verify stability on each card. After a forced stop, wait for the affected miner to exit and run `pearly efficiency-recover GPU-UUID` before restarting. The guardian may already have restored voltage while dependent clock locks still need recovery. A CUDA 700 or Xid may clear after recovery. If recovery fails, or the NVIDIA driver explicitly reports that a reset is required, stop the affected miner and reload the driver or reboot the host or VM.
+- `--fabric-clock-ratio` sets the fabric clock as a fraction of the graphics clock on RTX 50-series cards whose drivers expose an adjustable ratio. For example, `0.60` requests 60%. Both manual fabric settings require a fixed `--lock-cclock` between 1,000 and 3,600 MHz. For the ratio, also specify `--lock-cclock-mode pinned`. Ratios from 0.1 to 1.2 are accepted.
+- The actual fabric clock can differ slightly from the requested ratio. Use `pearly efficiency-info` to check the measured graphics and fabric clocks.
+- The combined profile of a 2,400 MHz pinned graphics clock, 750 mV core target, 0.600 fabric ratio and 700 mV fabric floor is **unsupported on desktop RTX 5090 with Windows driver 621.40**. This combination can cause CUDA error 700 and leave the graphics and memory clocks locked even after voltage recovery.
 - If Pearly reports that it retained dependent clock locks, stop the miner and run `pearly efficiency-recover GPU-UUID` under the same account. Replace `GPU-UUID` with the affected card’s UUID. Confirm voltage recovery on that card with `pearly --device N efficiency-info`, using its device number from `pearly devices`. If Pearly owned both locks and the card normally uses default clocks, release the graphics lock with `nvidia-smi -i GPU-UUID -rgc`, then release the memory lock with `nvidia-smi -i GPU-UUID -rmc`. If a rig manager controls the clocks, reapply its intended profile after voltage recovery.
-- `--fabric-min-mv` sets the minimum voltage of the separate fabric rail. The measured voltage can be higher under load. This option also requires a fixed core clock from 1,000 to 3,600 MHz. Use `pearly efficiency-info` to inspect driver support. Use manual fabric controls separately from `--power-save 1` and `--efficiency-tuner`.
+- `--fabric-min-mv` sets the lower voltage limit on the separate fabric rail. The measured fabric voltage can sit above that floor under load. The setting accepts 650 to 1,200 mV up to the card’s stock fabric minimum. Both fabric settings accept per-GPU lists with `-` to skip a card. Use manual fabric controls separately from `--efficiency-tuner` and `--power-save 1`. Support depends on the exact driver version. Tested versions include Linux 620.73.04 and Windows 617.42 and 621.47. Use `pearly efficiency-info` to inspect support for your driver, measured clocks and rail readings.
+- `--gpu-vddc-offset MILLIVOLTS` accepts the SRB flag spelling. Physical support is card- and driver-dependent. Ampere uses guarded curve control by default when the core offset is zero. Other supported paths depend on the card and requested settings. A request can be refused during loaded verification and restored; the accepted command-line range is not a promise that every value works. Use the measured clock and rate to assess the effect of the setting.
 - `--power-save 1` requests a separate auxiliary-rail efficiency search on supported 50-series cards. It retains a setting only after measured verification; savings vary and a run may restore the original setting.
-
-- `--override-voltage-cap` opts into a larger manual cut. A larger cut can hang the GPU. Driver limits, loaded checks and recovery still apply. If the miner requests recovery, first stop the affected miner, then run the printed `pearly efficiency-recover GPU-UUID` command.
+- On supported GeForce RTX 50-series cards, a pinned `--vcore-target` above the card’s voltage floor with `--override-voltage-cap` can proceed to verification if the stock clock settles 31–75 MHz below the requested lock on a second measurement. Pearly keeps the requested lock and checks the voltage and work under load.
 - Pearly reports throughput and measured graphics clock during loaded voltage validation. In pinned mode it stops and restores after two consecutive ten-second work windows with both a throughput loss greater than 5% and a measured clock more than 30 MHz below the stock baseline. Ceiling mode warns and continues.
-- On an RTX 5080, Pearly 2.0.6 on Linux driver 580.95.05 averaged 270.2 W at stock, 262.3 W at fabric ratio 0.60 and 260.4 W at ratio 0.50, with a 2,670 MHz graphics lock and 700 mV fabric minimum. Reported throughput stayed within 0.01% of 228 TH/s across five-minute measurements. The receiver credited 98.7% and 100.7% of the bracketing stock rate at the two settings.
-- On Linux 620.73.04, one RTX 5070 Ti at a requested 2,070 MHz and fabric ratio 0.60 held 2,047 MHz graphics and 1,237 MHz fabric, one supported bin above the 1,230 MHz nearest measured target. Both normal and forced stops restored the controls.
-- One RTX 5090 hung twice during validation at 750 mV and 2,400 MHz on Linux 620.73.04. On the repeat, after the miner exited, the printed recovery command returned `Restored`. Readback confirmed the original voltage controls, and both clock locks released without a reboot. Another RTX 5090 completed the same settings and restored after normal and forced stops.
+- A desktop RTX 5090 can hang at 750 mV with a 2,400 MHz core lock on Linux driver 620.73.04. Check stability on each card and follow the recovery instructions if the miner stops.
 
-With `--efficiency-tuner`, zero for `--gpu-vddc-offset` or `--vcore-target` leaves that manual setting disabled. A nonzero manual value conflicts with automatic tuning. Use a fixed clock already suitable for your card. These controls are available in Pearl pool, benchmark, solo and rig modes; they do not tune Ycash. A fault or unresolved restoration stops further changes and retains recovery information. On Linux and Windows, a saved voltage recovery requirement also blocks a restart that omits voltage flags. `pearly efficiency-info` reports available interfaces, and `pearly efficiency-recover GPU-...` handles a retained transaction by GPU UUID. Follow the miner's diagnostic instructions rather than resetting clocks out of order.
+With `--efficiency-tuner`, zero for `--gpu-vddc-offset` or `--vcore-target` leaves that manual setting disabled. Use a fixed clock already suitable for your card. These controls are available in Pearl pool, benchmark, solo and rig modes; they do not tune Ycash. A fault or unresolved restoration stops further changes and retains recovery information. On Linux and Windows, a saved voltage recovery requirement also blocks a restart that omits voltage flags. `pearly efficiency-info` reports available interfaces, and `pearly efficiency-recover GPU-...` handles a retained transaction by GPU UUID. Follow the miner's diagnostic instructions rather than resetting clocks out of order.
+
+### Optional 650 mV examples for desktop RTX 5090 and RTX 5070 Ti on Linux
+
+Lowering the voltage can reduce both board power and hashrate. The following Linux examples also change the graphics clock and fabric settings. A stable combination on one card can fail on another card of the same model.
+
+**The override can hang the GPU.** Start with a stable setting and lower the voltage in 5–10 mV steps, testing one card at a time. These examples assume no external tuning. Use `./pearly devices` to find your card, adjust `--device 0` and replace `YOUR_PEARL_ADDRESS`. Both commands use the default kernel and require a pinned core clock.
+
+**Desktop RTX 5090**
+
+```sh
+./pearly --device 0 pool --url stratum+ssl://prl-us.kryptex.network:8048 --wallet YOUR_PEARL_ADDRESS.rig \
+  --lock-cclock 1750 --lock-cclock-mode pinned --mem-clock 810 \
+  --vcore-target 650 --override-voltage-cap --fabric-clock-ratio 0.55 --fabric-min-mv 650
+```
+
+**Desktop RTX 5070 Ti**
+
+```sh
+./pearly --device 0 pool --url stratum+ssl://prl-us.kryptex.network:8048 --wallet YOUR_PEARL_ADDRESS.rig \
+  --lock-cclock 1650 --lock-cclock-mode pinned --mem-clock 810 \
+  --vcore-target 650 --override-voltage-cap --fabric-clock-ratio 0.56 --fabric-min-mv 650
+```
+
+Voltage checks can take several minutes. In Pearl pool mode, Pearly can mine and submit verified shares while the checks run. An accepted share does not mean the voltage setting has passed. Pearly may still restore the original settings or stop if a check fails.
+
+电压检查可能需要几分钟。在 Pearl 矿池模式下，Pearly 可以在检查期间挖矿并提交已验证的份额。矿池接受份额并不代表电压设置已通过检查。如果检查失败，Pearly 仍可能恢复原始设置或停止挖矿。
+
+Compare the measured clocks, board power and accepted work with your usual settings. If Pearly refuses the combination, follow any recovery instructions before returning to your last stable settings. If you lower the lock, keep `pinned` while using a fabric ratio.
 
 ## HiveOS
 
@@ -170,7 +203,7 @@ Use the separate custom-miner download in the table above. It requires an NVIDIA
 In your flight sheet, choose **Configure in miner → Custom → Setup Miner Config**. Set the miner name to `pearly` and the installation URL to:
 
 ```text
-https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.6/pearly-2.0.6.tar.gz
+https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.7/pearly-2.0.7.tar.gz
 ```
 
 Use `pearlhash` for Pearl or `equihash192` for Ycash, your wallet and worker template, and your pool's URL and password. The package README has the complete flight-sheet fields and supported extra arguments. All visible NVIDIA GPUs are selected by default. Configure each clock or voltage setting in one place to avoid competing HiveOS and Pearly controls.
@@ -187,7 +220,7 @@ The miner and NVIDIA dashboard default to English. Use `--lang zh` for Simplifie
 
 ## Mac
 
-The Mac app targets **macOS 26.0 or later** on an **Apple silicon Mac**. On an M5 Max, the signed 2.0.6 engine ran all three named Metal kernels against the CPU reference and verified a Pearl proof. Runtime operation on macOS 26 remains unverified. M1–M4 Macs have not been tested: Ycash may work, but those chips lack the M5's GPU matrix hardware used for Pearl. Intel Macs are not supported.
+The Mac app targets **macOS 26.0 or later** on an **Apple silicon Mac**. On an M5 Max, the signed 2.0.7 engine ran all three named Metal kernels against the CPU reference and verified a Pearl proof. Runtime operation on macOS 26 remains unverified. M1–M4 Macs have not been tested: Ycash may work, but those chips lack the M5's GPU matrix hardware used for Pearl. Intel Macs are not supported.
 
 1. Open the DMG and drag **Pearly** onto **Applications**.
 2. Open Pearly, choose a coin, and enter your payout address and pool.
@@ -206,10 +239,11 @@ The app is signed with a Developer ID and notarized by Apple. Its default pools 
 - **Update notices.** Pearly checks for new releases and offers an update when one is available.
 - **Keeps the Mac awake.** While mining on the power adapter, Pearly prevents idle sleep; the display can still turn off.
 
-
 ## Developer fee
 
 There is a 2% dev fee. Pearly reserves **one GPU operation in fifty** for the developer: one launch for Pearl or one solve for Ycash. The 2% schedule applies to pool and solo mining. It is a share of scheduled work, not a guaranteed fraction of elapsed time, accepted shares or payouts.
+
+Developer-fee workers are named for the Pearly version and the active GPU model. For example, a desktop RTX 5070 Ti uses `02_00_07_5070ti`. In a multi-GPU rig, cards of the same model share a fee worker name. Your own pool worker name is configured separately.
 
 ## Verify your download
 
@@ -218,19 +252,19 @@ Download `SHA256SUMS` from the **same release** as your package. Compute the arc
 macOS:
 
 ```sh
-shasum -a 256 Pearly-2.0.6.dmg
+shasum -a 256 Pearly-2.0.7.dmg
 ```
 
 Linux:
 
 ```sh
-sha256sum pearly-2.0.6-linux-x86_64.tar.gz
+sha256sum pearly-2.0.7-linux-x86_64.tar.gz
 ```
 
 Windows PowerShell:
 
 ```powershell
-Get-FileHash .\pearly-2.0.6-windows-x86_64.zip -Algorithm SHA256
+Get-FileHash .\pearly-2.0.7-windows-x86_64.zip -Algorithm SHA256
 ```
 
 ## Help and reports
@@ -241,11 +275,12 @@ When reporting a problem in [Issues](https://github.com/pearly-miner/pearly-rele
 
 ## Hardware test coverage
 
-The hardware results come from the preceding 2.0.6 candidate. Subsequent updates added the language flag, made English the default, and added guidance to voltage-cap errors. The hardware tests were not repeated for these changes.
+Pearly 2.0.7 passed Pearl and Ycash mining tests on 13 GPU configurations on both Linux and Windows. The table lists the six configurations with limited or no testing.
 
-| GPU configurations | Linux 2.0.6 | Windows 2.0.6 |
+| GPU | Linux | Windows |
 | --- | --- | --- |
-| RTX 3050 6 GB, RTX 3050 8 GB, RTX 3070 Ti desktop, RTX 3080 Ti, RTX 3090 Ti | Pearl stock tests passed with automatic and explicit kernel selection. Full native qualification is outstanding. | Untested |
-| RTX 3080 12 GB, RTX 3070 Ti Laptop GPU, RTX 4070 Laptop GPU | Untested | Untested |
+| RTX 3050 6 GB and desktop RTX 3070 Ti | Stock Pearl tests and live Ycash mining passed. | Untested |
+| RTX 3080 12 GB | Stock Pearl tests and live Ycash mining passed. Pearl reference and certificate tests used a smaller proof size. | Untested |
+| RTX 3050 8 GB, RTX 3070 Ti Laptop and RTX 4070 Laptop | Untested | Untested |
 
-These GPUs can still try compatible kernels and driver-supported controls. The native package manifests identify each tested or untested configuration.
+Driver logs were unavailable for the three stock-only Linux tests. Check the package manifest for the full list of GPUs and drivers tested with this release.
