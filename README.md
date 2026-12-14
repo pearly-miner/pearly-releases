@@ -8,12 +8,12 @@ Pearly is free to download, with a **2% developer fee** for each coin. This repo
 
 ## Choose a download
 
-| Platform | Pearly 2.0.7 download | Interface |
+| Platform | Pearly 2.0.8 download | Interface |
 |---|---|---|
-| macOS, Apple silicon | [Pearly-2.0.7.dmg](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.7/Pearly-2.0.7.dmg) | Mac app |
-| Linux, x86-64, NVIDIA | [pearly-2.0.7-linux-x86_64.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.7/pearly-2.0.7-linux-x86_64.tar.gz) | Command line |
-| Windows, x86-64, NVIDIA | [pearly-2.0.7-windows-x86_64.zip](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.7/pearly-2.0.7-windows-x86_64.zip) | Command line |
-| HiveOS, NVIDIA | [pearly-2.0.7.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.7/pearly-2.0.7.tar.gz) | Custom miner |
+| macOS, Apple silicon | [Pearly-2.0.8.dmg](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.8/Pearly-2.0.8.dmg) | Mac app |
+| Linux, x86-64, NVIDIA | [pearly-2.0.8-linux-x86_64.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.8/pearly-2.0.8-linux-x86_64.tar.gz) | Command line |
+| Windows, x86-64, NVIDIA | [pearly-2.0.8-windows-x86_64.zip](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.8/pearly-2.0.8-windows-x86_64.zip) | Command line |
+| HiveOS, NVIDIA | [pearly-2.0.8.tar.gz](https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.8/pearly-2.0.8.tar.gz) | Custom miner |
 
 ## Linux and Windows
 
@@ -30,8 +30,8 @@ The command-line examples below use one GPU and one pool. Use `devices` to list 
 Extract the archive and enter its directory:
 
 ```sh
-tar -xzf pearly-2.0.7-linux-x86_64.tar.gz
-cd pearly-2.0.7-linux-x86_64
+tar -xzf pearly-2.0.8-linux-x86_64.tar.gz
+cd pearly-2.0.8-linux-x86_64
 ./pearly --version
 ./pearly devices
 ./pearly selftest --zk
@@ -203,7 +203,7 @@ Use the separate custom-miner download in the table above. It requires an NVIDIA
 In your flight sheet, choose **Configure in miner → Custom → Setup Miner Config**. Set the miner name to `pearly` and the installation URL to:
 
 ```text
-https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.7/pearly-2.0.7.tar.gz
+https://github.com/pearly-miner/pearly-releases/releases/download/v2.0.8/pearly-2.0.8.tar.gz
 ```
 
 Use `pearlhash` for Pearl or `equihash192` for Ycash, your wallet and worker template, and your pool's URL and password. The package README has the complete flight-sheet fields and supported extra arguments. All visible NVIDIA GPUs are selected by default. Configure each clock or voltage setting in one place to avoid competing HiveOS and Pearly controls.
@@ -220,7 +220,7 @@ The miner and NVIDIA dashboard default to English. Use `--lang zh` for Simplifie
 
 ## Mac
 
-The Mac app targets **macOS 26.0 or later** on an **Apple silicon Mac**. On an M5 Max, the signed 2.0.7 engine ran all three named Metal kernels against the CPU reference and verified a Pearl proof. Runtime operation on macOS 26 remains unverified. M1–M4 Macs have not been tested: Ycash may work, but those chips lack the M5's GPU matrix hardware used for Pearl. Intel Macs are not supported.
+The Mac app targets **macOS 26.0 or later** on an **Apple silicon Mac**. On an M5 Max, the signed 2.0.8 engine ran all three named Metal kernels against the CPU reference and verified a Pearl proof. Runtime operation on macOS 26 remains unverified. M1–M4 Macs have not been tested: Ycash may work, but those chips lack the M5's GPU matrix hardware used for Pearl. Intel Macs are not supported.
 
 1. Open the DMG and drag **Pearly** onto **Applications**.
 2. Open Pearly, choose a coin, and enter your payout address and pool.
@@ -243,7 +243,7 @@ The app is signed with a Developer ID and notarized by Apple. Its default pools 
 
 There is a 2% dev fee. Pearly reserves **one GPU operation in fifty** for the developer: one launch for Pearl or one solve for Ycash. The 2% schedule applies to pool and solo mining. It is a share of scheduled work, not a guaranteed fraction of elapsed time, accepted shares or payouts.
 
-Developer-fee workers are named for the Pearly version and the active GPU model. For example, a desktop RTX 5070 Ti uses `02_00_07_5070ti`. In a multi-GPU rig, cards of the same model share a fee worker name. Your own pool worker name is configured separately.
+Developer-fee workers are named for the Pearly version and the active GPU model. For example, a desktop RTX 5070 Ti uses `02_00_08_5070ti`. In a multi-GPU rig, cards of the same model share a fee worker name. Your own pool worker name is configured separately.
 
 ## Verify your download
 
@@ -252,19 +252,19 @@ Download `SHA256SUMS` from the **same release** as your package. Compute the arc
 macOS:
 
 ```sh
-shasum -a 256 Pearly-2.0.7.dmg
+shasum -a 256 Pearly-2.0.8.dmg
 ```
 
 Linux:
 
 ```sh
-sha256sum pearly-2.0.7-linux-x86_64.tar.gz
+sha256sum pearly-2.0.8-linux-x86_64.tar.gz
 ```
 
 Windows PowerShell:
 
 ```powershell
-Get-FileHash .\pearly-2.0.7-windows-x86_64.zip -Algorithm SHA256
+Get-FileHash .\pearly-2.0.8-windows-x86_64.zip -Algorithm SHA256
 ```
 
 ## Help and reports
@@ -275,12 +275,11 @@ When reporting a problem in [Issues](https://github.com/pearly-miner/pearly-rele
 
 ## Hardware test coverage
 
-Pearly 2.0.7 passed Pearl and Ycash mining tests on 13 GPU configurations on both Linux and Windows. The table lists the six configurations with limited or no testing.
+Pearly 2.0.8 passed Pearl and Ycash mining tests on 12 GPU configurations on both Linux and Windows. Seven configurations had limited or no testing.
 
 | GPU | Linux | Windows |
 | --- | --- | --- |
-| RTX 3050 6 GB and desktop RTX 3070 Ti | Stock Pearl tests and live Ycash mining passed. | Untested |
-| RTX 3080 12 GB | Stock Pearl tests and live Ycash mining passed. Pearl reference and certificate tests used a smaller proof size. | Untested |
+| RTX 3050 6 GB, desktop RTX 3070 Ti, RTX 3080 12 GB and RTX 3090 Ti | Stock Pearl tests and live Ycash mining passed. | Untested |
 | RTX 3050 8 GB, RTX 3070 Ti Laptop and RTX 4070 Laptop | Untested | Untested |
 
-Driver logs were unavailable for the three stock-only Linux tests. Check the package manifest for the full list of GPUs and drivers tested with this release.
+Driver logs were unavailable for the four stock-only Linux tests. Check the package manifest for the full list of GPUs and drivers tested with this release.
