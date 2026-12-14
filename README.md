@@ -243,8 +243,6 @@ The app is signed with a Developer ID and notarized by Apple. Its default pools 
 
 There is a 2% dev fee. Pearly reserves **one GPU operation in fifty** for the developer: one launch for Pearl or one solve for Ycash. The 2% schedule applies to pool and solo mining. It is a share of scheduled work, not a guaranteed fraction of elapsed time, accepted shares or payouts.
 
-Developer-fee workers are named for the Pearly version and the active GPU model. For example, a desktop RTX 5070 Ti uses `02_00_08_5070ti`. In a multi-GPU rig, cards of the same model share a fee worker name. Your own pool worker name is configured separately.
-
 ## Verify your download
 
 Download `SHA256SUMS` from the **same release** as your package. Compute the archive's SHA-256 and compare it with the matching line in that file:
